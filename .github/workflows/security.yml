@@ -1,0 +1,51 @@
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tout l'historique Git
+      - name: Scan
+        run: >
+          docker run --rm -v "$PWD:/src" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /src --redact --report-format json --report-path /src/gitleaks-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gitleaks, path: gitleaks-report.json }
+
+  sast:
+    name: Code (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rapport complet puis blocage
+        run: |
+          S="docker run --rm -v $PWD:/src -w /src semgrep/semgrep:1.189.0 semgrep scan --config p/default --config p/security-audit"
+          $S --json --output semgrep-report.json
+          $S --severity ERROR --error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: semgrep, path: semgrep-report.json }
+
+  dependencies:
+    name: Dependances et config (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rapport complet puis blocage
+        run: |
+          T="docker run --rm -v $PWD:/src -w /src aquasec/trivy:0.69.3 fs --scanners vuln,misconfig,secret"
+          $T --format json --output trivy-report.json .
+          $T --severity HIGH,CRITICAL --exit-code 1 .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: trivy, path: trivy-report.json }
