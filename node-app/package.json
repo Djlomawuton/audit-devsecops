@@ -1,0 +1,9 @@
+{
+  "name": "notes-js",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application de test JavaScript pour le pipeline de securite",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}
