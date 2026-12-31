@@ -1,0 +1,2 @@
+# ID | regle | fichier | ligne | echeance | justification
+D-002 | express-check-csurf-middleware-usage | node-app/server.js | 3 | 2027-03-31 | Application sans session ni cookie, uniquement des routes GET : la protection CSRF ne s'applique pas

@@ -7,7 +7,7 @@ Règles : toute dérogation est écrite ici avant d'être appliquée (`.trivyign
 
 | ID | Alerte | Outil | Justification | Mesure compensatoire | Responsable | Validé par | Échéance |
 |---|---|---|---|---|---|---|---|
-| (aucune) | | | | | | | |
+| D-002 | express-check-csurf-middleware-usage (node-app/server.js, ligne 3) | Semgrep | Règle générique sur Express (sévérité INFO, impact HIGH). L'application n'a ni session ni cookie et n'expose que des routes GET : une attaque CSRF suppose des actions authentifiées par cookie | Toute route POST, PUT ou DELETE, ou toute session, doit s'accompagner d'une protection CSRF avant fusion. La dérogation est liée à la ligne 3 : si le code bouge, l'alerte revient | Équipe de développement | En attente de validation | 31/03/2027 |
 
 ## Dérogations levées
 
